@@ -712,7 +712,6 @@ def ndjson_to_feather_streaming(
 
     var f = open(ndjson_path, "r")
     var file_size = Int(f.seek(0, 2))
-    f.close()
 
     var writer = ArrowFileWriter(out_path, schema)
     var start = 0

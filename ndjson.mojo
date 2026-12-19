@@ -21,6 +21,15 @@
 # scan here again without re-benchmarking against find() first.
 
 
+def _idx(r: Int) -> Int:
+    return r
+
+
+def _idx(r: Optional[Int]) -> Int:
+    """String.find() returns Int on Mojo 1.2 and Optional[Int] on 1.3; -1 if absent."""
+    return r.value() if r else -1
+
+
 def find_line_spans(content: String) raises -> List[Tuple[Int, Int]]:
     """Scan `content` for '\\n'-delimited line boundaries, skipping
     zero-length (blank) lines. Returns (start, end) byte-offset pairs into
@@ -30,7 +39,7 @@ def find_line_spans(content: String) raises -> List[Tuple[Int, Int]]:
     var spans = List[Tuple[Int, Int]]()
     var pos = 0
     while pos < n:
-        var idx = content.find("\n", pos)
+        var idx = _idx(content.find("\n", pos))
         var end = idx if idx >= 0 else n
         if end > pos:
             spans.append(Tuple[Int, Int](pos, end))
@@ -50,7 +59,6 @@ def read_ndjson_lines(path: String) raises -> Tuple[String, List[Tuple[Int, Int]
     var size = Int(f.seek(0, 2))
     _ = f.seek(0)
     var content = f.read(size)
-    f.close()
     var spans = find_line_spans(content)
 
     if len(spans) == 0:
@@ -74,11 +82,9 @@ def _find_next_line_boundary(
     while True:
         var chunk = f.read(window_size)
         if chunk.byte_length() == 0:
-            f.close()
             return pos
-        var idx = chunk.find("\n")
+        var idx = _idx(chunk.find("\n"))
         if idx >= 0:
-            f.close()
             return pos + idx + 1
         pos += chunk.byte_length()
 
@@ -94,7 +100,6 @@ def _read_ndjson_range_spans(
     var f = open(path, "r")
     _ = f.seek(start_byte)
     var content = f.read(end_byte - start_byte)
-    f.close()
     var spans = find_line_spans(content)
     return Tuple[String, List[Tuple[Int, Int]]](content^, spans^)
 

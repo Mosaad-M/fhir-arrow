@@ -3,10 +3,10 @@
   "packages": [
     {
       "name": "arrow",
-      "version": "2.0.0",
-      "source_url": "https://github.com/Mosaad-M/arrow/archive/refs/tags/v2.0.0.tar.gz",
-      "sha256": "b7c7eaf7f4fbc37728f466a41179534dfb6d7a4c1914ea10085640e9d8ab303c",
-      "install_path": "/Users/myronmosaad/.mojo/packages/arrow/2.0.0"
+      "version": "2.2.1",
+      "source_url": "https://github.com/Mosaad-M/arrow/archive/refs/tags/v2.2.1.tar.gz",
+      "sha256": "d5d8a51850190af52b4b286ae83f29a5c2a8f82ad05f83ef8ddb0b21772c8dcd",
+      "install_path": "/Users/myronmosaad/.mojo/packages/arrow/2.2.1"
     },
     {
       "name": "flatbuffers",
