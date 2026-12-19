@@ -23,12 +23,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check out dependencies (arrow from main, others as pinned in mojo.lock)
+      - name: Check out dependencies pinned in mojo.lock
         run: |
           : > .mojo_flags
           for name in $(jq -r '.packages[].name' mojo.lock); do
             ref="v$(jq -r --arg n "$name" '.packages[] | select(.name == $n) | .version' mojo.lock)"
-            [ "$name" = arrow ] && ref=main
             git clone -q --depth 1 --branch "$ref" "https://github.com/Mosaad-M/$name" "deps/$name"
             printf -- '-I %s ' "$PWD/deps/$name" >> .mojo_flags
           done
