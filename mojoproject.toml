@@ -1,6 +1,6 @@
 [package]
 name = "fhir-arrow"
-version = "0.1.0"
+version = "0.1.1"
 description = "Bulk FHIR NDJSON shredder producing Apache Arrow Feather files, in pure Mojo"
 license = "MIT"
 platforms = ["linux-64", "osx-arm64"]

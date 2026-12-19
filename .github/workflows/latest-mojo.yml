@@ -1,0 +1,53 @@
+name: Latest Mojo
+# pixi.lock pins the oldest supported Mojo (what tests.yml runs). This runs the
+# same tests on the newest Mojo release instead, weekly as well, so a Mojo
+# release that breaks the build shows up here before users hit it. Not a
+# required check. Dependencies come from mojo.lock except arrow, which is taken
+# from main: Mojo 1.3 needs arrow >= 2.2.1 (FileHandle.close change).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "23 7 * * 1"
+  workflow_dispatch:
+
+jobs:
+  latest-mojo:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out dependencies (arrow from main, others as pinned in mojo.lock)
+        run: |
+          : > .mojo_flags
+          for name in $(jq -r '.packages[].name' mojo.lock); do
+            ref="v$(jq -r --arg n "$name" '.packages[] | select(.name == $n) | .version' mojo.lock)"
+            [ "$name" = arrow ] && ref=main
+            git clone -q --depth 1 --branch "$ref" "https://github.com/Mosaad-M/$name" "deps/$name"
+            printf -- '-I %s ' "$PWD/deps/$name" >> .mojo_flags
+          done
+          echo "flags: $(cat .mojo_flags)"
+
+      - name: Install pixi
+        uses: prefix-dev/setup-pixi@v0.8.1
+        with:
+          run-install: false
+
+      - name: Move to the newest Mojo
+        run: |
+          pixi update mojo
+          pixi run mojo --version
+
+      - name: Run tests and build binaries
+        run: |
+          for task in test-ndjson test-fast-shred test-fhir-arrow build-chunk-planner build-parallel-worker build-merge-worker; do
+            echo "::group::$task"
+            pixi run $task
+            echo "::endgroup::"
+          done

@@ -14,6 +14,15 @@ from flatbuffers import read_i32_le, read_f64_le
 from std.pathlib import Path
 
 
+def _idx(r: Int) -> Int:
+    return r
+
+
+def _idx(r: Optional[Int]) -> Int:
+    """String.find() returns Int on Mojo 1.2 and Optional[Int] on 1.3; -1 if absent."""
+    return r.value() if r else -1
+
+
 def assert_true(cond: Bool, msg: String) raises:
     if not cond:
         raise Error("FAIL: " + msg)
@@ -524,11 +533,11 @@ def test_fused_patient_raw_json_is_verbatim() raises:
     var raw_col = batch.columns[6].copy()
     assert_eq_str(_get_utf8(raw_col, 0), line, "raw_json is byte-for-byte verbatim")
     assert_true(
-        _get_utf8(raw_col, 0).find('O\\"Brien') >= 0,
+        'O\\"Brien' in _get_utf8(raw_col, 0),
         "escaped quote left un-decoded in raw_json",
     )
     assert_true(
-        _get_utf8(raw_col, 0).find("resourceType") >= 0,
+        "resourceType" in _get_utf8(raw_col, 0),
         "raw_json preserves a key this repo doesn't otherwise shred",
     )
 
@@ -772,7 +781,7 @@ def test_fused_observation_raw_json_is_verbatim() raises:
     var raw_col = batch.columns[10].copy()
     assert_eq_str(_get_utf8(raw_col, 0), line, "raw_json is byte-for-byte verbatim")
     assert_true(
-        _get_utf8(raw_col, 0).find("meta") >= 0,
+        "meta" in _get_utf8(raw_col, 0),
         "raw_json preserves a key this repo doesn't otherwise shred",
     )
 
@@ -891,7 +900,7 @@ def test_fused_condition_raw_json_is_verbatim() raises:
     var raw_col = batch.columns[7].copy()
     assert_eq_str(_get_utf8(raw_col, 0), line, "raw_json is byte-for-byte verbatim")
     assert_true(
-        _get_utf8(raw_col, 0).find("encounter") >= 0,
+        "encounter" in _get_utf8(raw_col, 0),
         "raw_json preserves a key this repo doesn't otherwise shred",
     )
 
@@ -1004,7 +1013,7 @@ def _with_blank_lines(fixture: String, out_path: String) raises:
     var out = String("\n")
     var start = 0
     while True:
-        var idx = content.find("\n", start)
+        var idx = _idx(content.find("\n", start))
         if idx < 0:
             out += String(content[byte=start:])
             break
